@@ -1,0 +1,37 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+	A1B2C3D4E5F6300000000210 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000110 /* AppDelegate.m */; };
+	A1B2C3D4E5F6300000000211 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000111 /* main.m */; };
+	A1B2C3D4E5F6300000000212 /* LoginViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000112 /* LoginViewController.m */; };
+	A1B2C3D4E5F6300000000213 /* MainTabBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000113 /* MainTabBarController.m */; };
+	A1B2C3D4E5F6300000000214 /* ClientsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000114 /* ClientsViewController.m */; };
+	A1B2C3D4E5F6300000000215 /* ClientFacturesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000115 /* ClientFacturesViewController.m */; };
+	A1B2C3D4E5F6300000000216 /* InvoiceDetailsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000116 /* InvoiceDetailsViewController.m */; };
+	A1B2C3D4E5F6300000000217 /* FacturesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000117 /* FacturesViewController.m */; };
+	A1B2C3D4E5F6300000000218 /* ProduitsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000118 /* ProduitsViewController.m */; };
+	A1B2C3D4E5F6300000000219 /* WACAPIClient.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000119 /* WACAPIClient.m */; };
+	A1B2C3D4E5F630000000021A /* WACAuthService.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F630000000011A /* WACAuthService.m */; };
+	A1B2C3D4E5F630000000021B /* WACAuthManager.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F630000000011B /* WACAuthManager.m */; };
+	A1B2C3D4E5F630000000021C /* WACWebApiService.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F630000000011C /* WACWebApiService.m */; };
+	A1B2C3D4E5F630000000021D /* WACDataRepository.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F630000000011D /* WACDataRepository.m */; };
+	A1B2C3D4E5F630000000021E /* WACApiConfigStore.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F630000000011E /* WACApiConfigStore.m */; };
+	A1B2C3D4E5F630000000021F /* WACTokenStore.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F630000000011F /* WACTokenStore.m */; };
+	A1B2C3D4E5F6300000000220 /* WACLocalCacheStore.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000120 /* WACLocalCacheStore.m */; };
+	A1B2C3D4E5F6300000000221 /* WACClient.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000121 /* WACClient.m */; };
+	A1B2C3D4E5F6300000000222 /* WACProduit.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000122 /* WACProduit.m */; };
+	A1B2C3D4E5F6300000000223 /* WACFacture.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000123 /* WACFacture.m */; };
+	A1B2C3D4E5F6300000000224 /* WACDetailFacture.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000124 /* WACDetailFacture.m */; };
+	A1B2C3D4E5F6300000000225 /* ApplicationCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000125 /* ApplicationCoordinator.m */; };
+	A1B2C3D4E5F6300000000226 /* WACAuthConfiguration.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000126 /* WACAuthConfiguration.m */; };
+	A1B2C3D4E5F6300000000227 /* WACSessionEvents.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000127 /* WACSessionEvents.m */; };
+	A1B2C3D4E5F6300000000240 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000140 /* UIKit.framework */; };
+	A1B2C3D4E5F6300000000241 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6300000000141 /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
+... (truncated) ...
