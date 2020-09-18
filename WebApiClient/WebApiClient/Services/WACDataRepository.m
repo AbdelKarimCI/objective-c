@@ -412,6 +412,7 @@ static NSString * const kCacheFacturesKey = @\"factures\";
             [array addObject:[facture dictionaryRepresentation]];
         }
         [WACLocalCacheStore saveJSONArray:array forKey:kCacheFacturesKey];
+        [self scheduleWidgetRefresh];
     });
 }
 
@@ -447,6 +448,7 @@ static NSString * const kCacheFacturesKey = @\"factures\";
         }
         [json addObject:[facture dictionaryRepresentation]];
         [WACLocalCacheStore saveJSONArray:json forKey:kCacheFacturesKey];
+        [self scheduleWidgetRefresh];
     });
 }
 
@@ -462,6 +464,7 @@ static NSString * const kCacheFacturesKey = @\"factures\";
         if (indexes.count > 0) {
             [json removeObjectsAtIndexes:indexes];
             [WACLocalCacheStore saveJSONArray:json forKey:kCacheFacturesKey];
+            [self scheduleWidgetRefresh];
         }
     });
 }
@@ -476,6 +479,7 @@ static NSString * const kCacheFacturesKey = @\"factures\";
             [array addObject:[detail dictionaryRepresentation]];
         }
         [WACLocalCacheStore saveJSONArray:array forKey:[self cacheKeyForDetails:number]];
+        [self scheduleWidgetRefresh];
     });
 }
 
@@ -519,6 +523,7 @@ static NSString * const kCacheFacturesKey = @\"factures\";
         }
         [json addObject:[detail dictionaryRepresentation]];
         [WACLocalCacheStore saveJSONArray:json forKey:key];
+        [self scheduleWidgetRefresh];
     });
 }
 
@@ -539,12 +544,27 @@ static NSString * const kCacheFacturesKey = @\"factures\";
         if (indexes.count > 0) {
             [json removeObjectsAtIndexes:indexes];
             [WACLocalCacheStore saveJSONArray:json forKey:key];
+            [self scheduleWidgetRefresh];
         }
     });
 }
 
 - (NSString *)cacheKeyForDetails:(NSString *)number {
     return [NSString stringWithFormat:@"details_%@", number ?: @""];
+}
+
+- (void)scheduleWidgetRefresh {
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(self.cacheQueue, ^{
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) {
+            return;
+        }
+        NSArray<WACFacture *> *factures = [strongSelf cachedFactures];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [WACWidgetBridge storeFacturesSnapshot:factures];
+        });
+    });
 }
 
 #pragma mark - Completion helpers
@@ -586,3 +606,6 @@ static NSString * const kCacheFacturesKey = @\"factures\";
 }
 
 @end
+
+
+

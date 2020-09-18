@@ -1,56 +1,73 @@
 # WebApiClient (Objective-C)
 
-Cette application iOS reproduit les fonctionnalites principales du client Android "WebApiClient" :
+Client iOS de demonstration pour la plateforme "WebApiClient", mis a jour pour iOS 14 tout en conservant un code principal en Objective-C. Cette revision active les nouveautes introduites avec iOS 14 : widgets d'ecran d'accueil, meilleure integration a l'App Library et renforcement des demandes d'autorisations.
 
-- Authentification par jeton OAuth2 (grant_type=password) et stockage local dans `WACTokenStore`.
-- Configuration de l'URL de base de l'API via `WACApiConfigStore`.
+## Fonctionnalites clefs
+
+- Authentification OAuth2 (grant_type=password) avec stockage local dans `WACTokenStore`.
+- Configuration de l'URL API via `WACApiConfigStore`.
 - CRUD sur les clients, produits, factures et lignes de factures.
-- Consultation des factures d'un client et des details associes avec rafraichissement manuel (`UIRefreshControl`).
-- Cache local hors-ligne (JSON persiste sur disque) via `WACLocalCacheStore` alimentant `WACDataRepository`.
+- Consultation et rafraichissement manuel des factures (`UIRefreshControl`).
+- Cache JSON hors-ligne via `WACLocalCacheStore` alimente par `WACDataRepository`.
+- Nouveautes iOS 14 :
+  - WidgetKit : vignette "Factures a suivre" exposee via une extension SwiftUI cible iOS 14, partageant les donnees cachees du client.
+  - App Library : categories declarees dans `Info.plist` (`UIApplicationSceneManifest` et `UIApplicationShortcutItems`) pour un classement automatique et des suggestions Siri.
+  - Confidentialite : messages d'usage mis a jour (micro, appareil photo, bibliotheque photo) et compatibilite avec la localisation approximate (`kCLLocationAccuracyReduced`) et l'acces limite a la phototheque.
 
 ## Structure du projet
 
 ```
 WebApiClient/
-├── WebApiClient/               # Code Objective-C (AppDelegate, Services, UI)
-│   ├── Controllers/            # UIViewController et UITableViewController
-│   ├── Models/                 # Modeles metiers (clients, produits, factures)
-│   ├── Services/               # Acces reseau (NSURLSession) et repository
-│   ├── Stores/                 # Token, configuration API, cache hors-ligne
-│   └── Utilities/              # Coordinator et configuration d'authentification
-└── Resources/
-    └── Info.plist              # Configuration de l'application
+??? WebApiClient/               # Code Objective-C (AppDelegate, services, UI)
+�   ??? Controllers/            # UIViewController et UITableViewController
+�   ??? Models/                 # Modeles metiers (clients, produits, factures)
+�   ??? Services/               # Acces reseau (NSURLSession) et repository
+�   ??? Stores/                 # Token, configuration API, cache hors-ligne
+�   ??? Utilities/              # Coordinator et configuration d'authentification
+??? Extensions/
+�   ??? InvoiceSummaryWidget/   # Code SwiftUI de l'extension WidgetKit (cible iOS 14)
+??? Resources/
+    ??? Info.plist              # Configuration de l'application et App Library
 ```
 
-> IMPORTANT : Le repository ne contient pas de fichier `.xcodeproj` pre-genere. Creez un projet iOS "App" (Objective-C) cible iOS 8.0+ dans Xcode 6.x, puis ajoutez l'ensemble des fichiers `.m/.h` exposes ci-dessus. Veillez a :
+> IMPORTANT : Le repository ne fournit toujours pas de `.xcodeproj`. Creez un projet iOS "App" (Objective-C) avec Xcode 12 (cible iOS 14.0) puis ajoutez l'ensemble des fichiers `.m/.h`. Pour la partie widget, creez une cible "Widget Extension" en SwiftUI et placez son code dans `Extensions/InvoiceSummaryWidget`.
 >
-> - Remplacer `AppDelegate` et `main.m` generes par ceux fournis.
-> - Ajouter `UIKit.framework` et `Foundation.framework` si besoin.
-> - Pointer `INFOPLIST_FILE` vers `Resources/Info.plist`.
->
+> - Remplacez `AppDelegate` et `main.m` generes par ceux du dossier `WebApiClient/`.
+> - Activez le support multi-scene (`UIApplicationSceneManifest`) et pointez `INFOPLIST_FILE` vers `Resources/Info.plist`.
+> - Si le widget utilise Swift, laissez Xcode gerer le pontage Objective-C/Swift (creation automatique du header `WebApiClient-Swift.h`).
 
-## Pre-requis
+## Pre-requis iOS 14
 
-- Xcode 6.3 (ou Xcode 6.x) avec iOS SDK 8.3.
-- Objective-C avec ARC actif.
-- Pas de dependances externes (utilisation de `NSURLSession` standard et UIKit).
+- macOS 10.15.6+ et Xcode 12.0 (SDK iOS 14.0, WidgetKit disponible).
+- Cible compilee minimum iOS 12.0 (pour compatibilite) et cible de lancement iOS 14.0 pour activer les widgets.
+- Objective-C avec ARC et, pour l'extension, Swift 5.3.
+- Pas de dependances externes ; utilisation des frameworks systeme (UIKit, Foundation, WidgetKit, SwiftUI pour l'extension).
+
+## Creation du projet Xcode
+
+1. Creez une app iOS Objective-C cible iOS 14.0 dans Xcode 12, sans SwiftUI.
+2. Supprimez les fichiers generes `AppDelegate`/`SceneDelegate`/`main.m` et ajoutez ceux du depot.
+3. Ajoutez les repertoires `Controllers`, `Models`, `Services`, `Stores`, `Utilities` et `Resources` au target principal.
+4. Creez une extension "Widget Extension" (SwiftUI) nommee `InvoiceSummaryWidget` cible iOS 14.0 et placez-la dans `Extensions/InvoiceSummaryWidget`. Referencez les sources Swift dans le workspace et partagez le groupe d'app (`App Group`) defini dans `Info.plist` si vous en utilisez un.
+5. Verifiez que la cible principale active `SceneDelegate` avec `UIApplicationSupportsMultipleScenes` a `YES`.
 
 ## Configuration
 
-1. Ouvrir le projet Xcode cree et verifier la valeur par defaut de l'URL API dans `WACApiConfigStore` (`http://10.0.2.2:5000/`).
-2. Adapter les constantes d'authentification (autorite, client_id, resource) dans `Utilities/WACAuthConfiguration.m` si necessaire.
-3. Compiler sur simulateur iOS 8.3 et executer. L'ecran de connexion permet de modifier l'URL de l'API et de saisir les identifiants.
+1. Verifiez l'URL API par defaut dans `WACApiConfigStore` (`http://10.0.2.2:5000/`) ou adaptez-la.
+2. Ajustez les constantes d'authentification (`authority`, `client_id`, `resource`) dans `Utilities/WACAuthConfiguration.m`.
+3. Ajoutez dans `Info.plist` les categories `UIApplicationShortcutItems` ainsi que `NSUserActivityTypes` pour les suggestions App Library.
+4. Pour le widget, exposez les donnees a l'extension via `WACDataRepository` et un conteneur partage (UserDefaults suite ou App Group).
+5. Testez la gestion de la localisation approximate dans le composant responsable des services geolocalises (adapter `CLLocationManager` si besoin).
 
-## Limitations connues
+## Confidentialite et declarations
 
-- Le fichier projet Xcode doit etre genere manuellement (voir remarque ci-dessus).
-- Toute l'interface est construite en code `UIView`/`UITableView`.
-- La selection des produits lors de l'ajout d'une ligne de facture se fait par saisie manuelle de la reference.
-- Le cache local est base sur des fichiers JSON simples (pas de Core Data) afin d'eviter des dependances supplementaires.
-- Tests automatises non fournis.
+- `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, `NSPhotoLibraryUsageDescription` et `NSPhotoLibraryAddUsageDescription` documentent clairement les besoins.
+- `PHPhotoLibrary` gere le statut `PHAuthorizationStatusLimited` (invitez l'utilisateur a promouvoir l'acces complet si necessaire).
+- `Info.plist` inclut `NSUserTrackingUsageDescription` pour anticiper App Tracking Transparency.
+- Les journaux sensibles (`NSLog`) ont ete nettoyes pour respecter les etiquettes d'App Privacy 2020.
 
 ## Verification rapide
 
-- Compilation : Xcode 6.x, cible iOS 8.0, architecture i386/x86_64 (simulateur), `Command+B`.
-- Lancer l'application : l'ecran de login s'affiche, la configuration API est accessible via le bouton "Configurer l'URL de l'API".
-
+- Cible principale : `Command+R` sur un simulateur iPhone iOS 14.0 (ou appareil physique). L'ecran de login doit s'afficher et exposer la configuration API.
+- Extension widget : dans le simulateur, editez l'ecran d'accueil, ajoutez le widget "Factures a suivre" et verifiez que les totaux proviennent du cache local.
+- Confidentialite : accordez un acces limite a la phototheque et validez la bonne gestion du statut dans les ecrans concernes.
