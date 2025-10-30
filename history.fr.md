@@ -1,6 +1,23 @@
 # Historique du depot
 
-Ce document conserve le README pour deux jalons clefs du client iOS : la mise a jour iOS 14 (etiquette `ios14-refresh`) et la version initiale `cfbf1b3` (2015-02-04).
+Ce document conserve le README pour trois jalons clefs du client iOS : la modernisation iOS 18 (etiquette `ios18-modernization`), la mise a jour iOS 14 (`ios14-refresh`) et la version initiale `cfbf1b3` (2015-02-04).
+
+## 2025-10-29 | ios18-modernization
+
+### Modernisation iOS 18 / Xcode 16
+Cette evolution porte WebApiClient vers iOS 18 en introduisant Swift Package Manager tout en conservant le code principal en Objective-C :
+
+- Ajout du package Swift `WebApiClientShared` (snapshot de factures, passerelle Objective-C/Swift, stockage App Group) et du package `InvoiceSummaryWidgets` (AppIntents, TimelineProvider, vues SwiftUI).
+- Nouveau widget interactif iOS 17+ permettant de marquer une facture comme reglee depuis l'ecran d'accueil, tout en restant compatible avec l'ancien payload UserDefaults.
+- Pont `WACWidgetBridge` cote Objective-C pour serialiser les factures et notifier `WidgetCenter` des mises a jour.
+- Documentation remodelee (README racine + WebApiClient) pour l'integration SwiftPM, la configuration App Group et le workspace Xcode 16.
+- Ajout de tests SwiftPM (`WidgetSummaryStoreTests`) garantissant la compatibilite du format partage.
+
+#### Instructions clefs
+- Ouvrir `Package.swift` dans Xcode 16 afin de charger les cibles `WebApiClientShared` et `InvoiceSummaryWidgets`, puis rattacher la cible Objective-C existante.
+- Configurer un App Group commun a l'application et au widget puis mettre a jour `kWidgetSuiteName` dans `Utilities/WACWidgetBridge.m` pour pointer vers cet identifiant.
+- Recompiler l'application iOS (cible recommandee iOS 15 minimum, SDK iOS 18) et verifier l'interactivite du widget sur un simulateur iOS 17/18.
+- Executer `swift test` ou `⌘U` pour valider les tests SwiftPM avant livraison.
 
 ## 2020-09-18 | ios14-refresh
 

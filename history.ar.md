@@ -1,6 +1,23 @@
 # تاريخ المستودع
 
-يوثق هذا المستند نسختين رئيسيتين من ملف README لعميل iOS: تحديث iOS 14 (الوسم `ios14-refresh`) والإصدار الأصلي Objective-C `cfbf1b3` (2015-02-04).
+يوثق هذا المستند ثلاث نسخ رئيسية من ملف README لعميل iOS: تحديث iOS 18 (الوسم `ios18-modernization`)، تحديث iOS 14 (`ios14-refresh`) والإصدار الأصلي Objective-C `cfbf1b3` (2015-02-04).
+
+## 2025-10-29 | ios18-modernization
+
+### تحديث iOS 18 / Xcode 16
+هذا الإصدار يرفع WebApiClient إلى iOS 18 مع الحفاظ على الكود الرئيسي بـ Objective-C ونقل المنطق المشترك إلى Swift Package Manager:
+
+- إضافة حزمتَي Swift `WebApiClientShared` (لقطات الفواتير، جسر Objective-C/Swift، تخزين App Group) و`InvoiceSummaryWidgets` (AppIntents، موفر الخط الزمني، واجهات SwiftUI).
+- توفير ويدجت تفاعلي جديد لنظام iOS 17+ يتيح وضع علامة «تم السداد» من الشاشة الرئيسية مع استمرار التوافق مع تنسيق UserDefaults القديم.
+- جسر Objective-C جديد `WACWidgetBridge` لتسلسل الفواتير وإعادة تحميل الجداول الزمنية عبر `WidgetCenter`.
+- تحديث توثيق README الجذري وREADME الخاص بـ WebApiClient لشرح دمج SwiftPM، إعداد App Group، وتكوين مساحة عمل Xcode 16.
+- إضافة اختبارات SwiftPM (`WidgetSummaryStoreTests`) لضمان ثبات تنسيق البيانات المشتركة.
+
+#### تعليمات أساسية
+- افتح `Package.swift` في Xcode 16 لتحميل الحزم المضافة ثم اربط هدف التطبيق Objective-C الحالي.
+- اضبط معرّف App Group مشتركًا بين التطبيق والويدجت وحدّث `kWidgetSuiteName` داخل `Utilities/WACWidgetBridge.m`.
+- أعد بناء التطبيق (يُوصى باستهداف iOS 15 كحد أدنى مع SDK iOS 18) وتحقق من الويدجت التفاعلي على محاكي iOS 17/18.
+- شغّل `swift test` أو اختصار `⌘U` لتشغيل اختبارات SwiftPM قبل النشر.
 
 ## 2020-09-18 | ios14-refresh
 
@@ -70,4 +87,3 @@ WebApiClient/
 #### تحقق سريع
 - البناء: Xcode ‎6.x‎، هدف iOS ‎8.0‎، المعماريات i386/x86_64 (محاكي)، الأمر `Command+B`.
 - التشغيل: تظهر شاشة تسجيل الدخول ويمكن الوصول إلى إعداد الـ API عبر زر "Configurer l'URL de l'API".
-

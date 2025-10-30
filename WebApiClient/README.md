@@ -1,73 +1,62 @@
-# WebApiClient (Objective-C)
+# WebApiClient (Objective-C / SwiftPM)
 
-Client iOS de demonstration pour la plateforme "WebApiClient", mis a jour pour iOS 14 tout en conservant un code principal en Objective-C. Cette revision active les nouveautes introduites avec iOS 14 : widgets d'ecran d'accueil, meilleure integration a l'App Library et renforcement des demandes d'autorisations.
+Application cliente de démonstration pour la plateforme « WebApiClient », **mise à jour pour iOS 18 et Xcode 16**. Le cœur reste en Objective-C tandis que les fonctionnalités partagées (widgets, logique App Group, tests) sont désormais distribuées via Swift Package Manager.
 
-## Fonctionnalites clefs
+## Fonctionnalités clefs 2024
 
-- Authentification OAuth2 (grant_type=password) avec stockage local dans `WACTokenStore`.
-- Configuration de l'URL API via `WACApiConfigStore`.
-- CRUD sur les clients, produits, factures et lignes de factures.
-- Consultation et rafraichissement manuel des factures (`UIRefreshControl`).
-- Cache JSON hors-ligne via `WACLocalCacheStore` alimente par `WACDataRepository`.
-- Nouveautes iOS 14 :
-  - WidgetKit : vignette "Factures a suivre" exposee via une extension SwiftUI cible iOS 14, partageant les donnees cachees du client.
-  - App Library : categories declarees dans `Info.plist` (`UIApplicationSceneManifest` et `UIApplicationShortcutItems`) pour un classement automatique et des suggestions Siri.
-  - Confidentialite : messages d'usage mis a jour (micro, appareil photo, bibliotheque photo) et compatibilite avec la localisation approximate (`kCLLocationAccuracyReduced`) et l'acces limite a la phototheque.
+- Authentification OAuth2 (grant_type=password) et stockage sécurisé via `WACTokenStore`.
+- Référentiel de données hors-ligne (`WACDataRepository`, `WACLocalCacheStore`) avec actualisation automatique des widgets.
+- Package Swift `WebApiClientShared` : transfert de snapshot pour les widgets, encodage JSON, helpers de formatage.
+- Package Swift `InvoiceSummaryWidgets` : AppIntent TimelineProvider, vues SwiftUI et widget interactif iOS 17+ (« Marquer comme payée »).
+- Nouveau pont Objective-C ⇆ Swift (`WACWidgetBridge`) pour publier les factures dans l’App Group.
+- Tests unitaires SPM (`WidgetSummaryStoreTests`) assurant la compatibilité du format partagé.
 
-## Structure du projet
+## Structure
 
 ```
 WebApiClient/
-??? WebApiClient/               # Code Objective-C (AppDelegate, services, UI)
-�   ??? Controllers/            # UIViewController et UITableViewController
-�   ??? Models/                 # Modeles metiers (clients, produits, factures)
-�   ??? Services/               # Acces reseau (NSURLSession) et repository
-�   ??? Stores/                 # Token, configuration API, cache hors-ligne
-�   ??? Utilities/              # Coordinator et configuration d'authentification
-??? Extensions/
-�   ??? InvoiceSummaryWidget/   # Code SwiftUI de l'extension WidgetKit (cible iOS 14)
-??? Resources/
-    ??? Info.plist              # Configuration de l'application et App Library
+├── Controllers/                # UI UIKit historique
+├── Models/                     # Modèles métier Objective-C
+├── Services/                   # API client, repository, synchronisation
+├── Stores/                     # Token/config/cache
+├── Utilities/                  # Coordinator, auth, Widget bridge
+├── Extensions/InvoiceSummaryWidget/
+│   └── InvoiceSummaryWidget.swift  # Entrée @main minimaliste (import SPM)
+├── Resources/                  # Info.plist & assets
+└── ../Sources/                 # Swift packages (voir Package.swift à la racine)
 ```
 
-> IMPORTANT : Le repository ne fournit toujours pas de `.xcodeproj`. Creez un projet iOS "App" (Objective-C) avec Xcode 12 (cible iOS 14.0) puis ajoutez l'ensemble des fichiers `.m/.h`. Pour la partie widget, creez une cible "Widget Extension" en SwiftUI et placez son code dans `Extensions/InvoiceSummaryWidget`.
->
-> - Remplacez `AppDelegate` et `main.m` generes par ceux du dossier `WebApiClient/`.
-> - Activez le support multi-scene (`UIApplicationSceneManifest`) et pointez `INFOPLIST_FILE` vers `Resources/Info.plist`.
-> - Si le widget utilise Swift, laissez Xcode gerer le pontage Objective-C/Swift (creation automatique du header `WebApiClient-Swift.h`).
+## Mise en place avec Xcode 16
 
-## Pre-requis iOS 14
+1. Ouvrez `Package.swift` dans Xcode 16 pour charger les produits `WebApiClientShared` et `InvoiceSummaryWidgets`.
+2. Ajoutez (ou créez) une cible iOS « App » Objective-C :
+   - Cible de déploiement recommandée : iOS 15.0 (l’exécution est validée sur iOS 18).
+   - Ajoutez tous les fichiers `.m/.h` présents dans `WebApiClient/` (conservez `main.m`).
+   - Dans *Build Settings › INFOPLIST_FILE*, pointez sur `WebApiClient/Resources/Info.plist`.
+3. Ajoutez le package local au target principal :
+   - *Frameworks, Libraries, and Embedded Content* → `+` → `Add Other...` → `Add Package Dependency...` → sélectionnez `WebApiClientShared`.
+4. Créez une cible « Widget Extension » iOS 17+ (SwiftUI) et ajoutez le produit `InvoiceSummaryWidgets`. Le fichier `InvoiceSummaryWidget.swift` fourni suffit : il expose le widget défini dans le package.
+5. Activez un App Group partagé pour l’app et le widget, puis remplacez `kWidgetSuiteName` dans `WACWidgetBridge.m` par votre identifiant (ex. `group.com.votre.societe.webapiclient`). Idem côté capabilities Xcode.
+6. Compilez (`⌘B`) puis lancez l’app (`⌘R`). Exécutez les tests SwiftPM (`⌘U`) pour valider le flux de sérialisation avant soumission.
 
-- macOS 10.15.6+ et Xcode 12.0 (SDK iOS 14.0, WidgetKit disponible).
-- Cible compilee minimum iOS 12.0 (pour compatibilite) et cible de lancement iOS 14.0 pour activer les widgets.
-- Objective-C avec ARC et, pour l'extension, Swift 5.3.
-- Pas de dependances externes ; utilisation des frameworks systeme (UIKit, Foundation, WidgetKit, SwiftUI pour l'extension).
+## Partage de données avec les widgets
 
-## Creation du projet Xcode
+- `WACDataRepository` appelle `WACWidgetBridge` dès qu’un snapshot de factures est mis à jour.
+- `WACWidgetBridge` convertit les objets Objective-C en dictionnaires neutres puis invoque `WidgetSummaryBridge.persistInvoices(...)` (Swift), qui sérialise le snapshot et demande à `WidgetCenter` de recharger la timeline.
+- Le widget (module `InvoiceSummaryWidgets`) exploite `WidgetSummaryStore` pour lire le snapshot, afficher les montants formatés et offrir une action `MarkInvoicePaidIntent` (AppIntent) qui retire l’élément du cache partagé.
+- Les données restent compatibles avec l’ancien dictionnaire `widget.invoice.summary` afin de préserver les installations existantes.
 
-1. Creez une app iOS Objective-C cible iOS 14.0 dans Xcode 12, sans SwiftUI.
-2. Supprimez les fichiers generes `AppDelegate`/`SceneDelegate`/`main.m` et ajoutez ceux du depot.
-3. Ajoutez les repertoires `Controllers`, `Models`, `Services`, `Stores`, `Utilities` et `Resources` au target principal.
-4. Creez une extension "Widget Extension" (SwiftUI) nommee `InvoiceSummaryWidget` cible iOS 14.0 et placez-la dans `Extensions/InvoiceSummaryWidget`. Referencez les sources Swift dans le workspace et partagez le groupe d'app (`App Group`) defini dans `Info.plist` si vous en utilisez un.
-5. Verifiez que la cible principale active `SceneDelegate` avec `UIApplicationSupportsMultipleScenes` a `YES`.
+## Points de configuration
 
-## Configuration
+- URL/API : modifiez `WACApiConfigStore` pour adapter l’endpoint de l’API Web actuelle.
+- Authentification : ajustez `Utilities/WACAuthConfiguration.m` (authority, client_id, resource).
+- App Groups : même identifiant dans Xcode, `WACWidgetBridge.m` et votre provisioning.
+- Confidentialité : les clés `NSUserTrackingUsageDescription`, `NSCameraUsageDescription`, etc. restent valides pour iOS 18.
 
-1. Verifiez l'URL API par defaut dans `WACApiConfigStore` (`http://10.0.2.2:5000/`) ou adaptez-la.
-2. Ajustez les constantes d'authentification (`authority`, `client_id`, `resource`) dans `Utilities/WACAuthConfiguration.m`.
-3. Ajoutez dans `Info.plist` les categories `UIApplicationShortcutItems` ainsi que `NSUserActivityTypes` pour les suggestions App Library.
-4. Pour le widget, exposez les donnees a l'extension via `WACDataRepository` et un conteneur partage (UserDefaults suite ou App Group).
-5. Testez la gestion de la localisation approximate dans le composant responsable des services geolocalises (adapter `CLLocationManager` si besoin).
+## Vérifications rapides
 
-## Confidentialite et declarations
+- **Application** : `⌘R` sur simulateur iOS 18 → l’écran de connexion apparaît et synchronise les factures. Ajoutez / modifiez des factures pour constater la mise à jour du widget.
+- **Tests** : `swift test` ou `⌘U` dans Xcode valide le format partagé.
+- **Widget** : sur un simulateur iOS 17/18, ajoutez le widget « Invoices summary », utilisez l’action « Mark as paid » et vérifiez la mise à jour immédiate.
 
-- `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, `NSPhotoLibraryUsageDescription` et `NSPhotoLibraryAddUsageDescription` documentent clairement les besoins.
-- `PHPhotoLibrary` gere le statut `PHAuthorizationStatusLimited` (invitez l'utilisateur a promouvoir l'acces complet si necessaire).
-- `Info.plist` inclut `NSUserTrackingUsageDescription` pour anticiper App Tracking Transparency.
-- Les journaux sensibles (`NSLog`) ont ete nettoyes pour respecter les etiquettes d'App Privacy 2020.
-
-## Verification rapide
-
-- Cible principale : `Command+R` sur un simulateur iPhone iOS 14.0 (ou appareil physique). L'ecran de login doit s'afficher et exposer la configuration API.
-- Extension widget : dans le simulateur, editez l'ecran d'accueil, ajoutez le widget "Factures a suivre" et verifiez que les totaux proviennent du cache local.
-- Confidentialite : accordez un acces limite a la phototheque et validez la bonne gestion du statut dans les ecrans concernes.
+Pour toute modification majeure, mettez à jour `Package.swift`, la documentation ci-dessus et les tests SPM associés.

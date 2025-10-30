@@ -5,6 +5,7 @@
 #import \"WACProduit.h\"
 #import \"WACFacture.h\"
 #import \"WACDetailFacture.h\"
+#import \"WACWidgetBridge.h\"
 
 static NSString * const kCacheClientsKey = @\"clients\";
 static NSString * const kCacheProduitsKey = @\"produits\";
